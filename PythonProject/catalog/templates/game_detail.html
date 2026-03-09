@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ game.title }} - Детали</title>
+</head>
+<body>
+    <h2>Детальная информация</h2>
+    <p><strong>Название:</strong> {{ game.title }}</p>
+    <p><strong>Жанр:</strong> {{ game.get_genre_display }}</p>
+    <p><strong>Цена:</strong> {{ game.price }} руб.</p>
+    <hr>
+    <h3>Данные разработчика</h3>
+    <p><strong>Студия:</strong> {{ game.developer.name }}</p>
+    <p><strong>Страна:</strong> {{ game.developer.country }}</p>
+    <hr>
+    <h3>Скриншоты</h3>
+    {% for shot in game.screenshots.all %}
+        {% if shot.image %}
+            <img src="{{ shot.image.url }}" width="300" style="display: block; margin-bottom: 10px;">
+        {% endif %}
+    {% endfor %}
+    <br>
+    <a href="{% url 'game_list' %}">Вернуться к списку</a>
+</body>
+</html>

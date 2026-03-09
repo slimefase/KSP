@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Список игр</title>
+</head>
+<body>
+    <h2>Каталог игр</h2>
+    <a href="{% url 'game_add' %}">Добавить новую игру</a>
+    <table border="1" style="margin-top: 20px; width: 100%;">
+        <tr>
+            <th>Название</th>
+            <th>Разработчик</th>
+            <th>Цена</th>
+            <th>Действия</th>
+        </tr>
+        {% for game in games %}
+        <tr>
+            <td>{{ game.title }}</td>
+            <td>{{ game.developer.name }}</td>
+            <td>{{ game.price }} руб.</td>
+            <td>
+                <a href="{% url 'game_detail' game.pk %}">Подробнее</a> |
+                <a href="{% url 'game_edit' game.pk %}">Изменить</a> |
+                <a href="{% url 'game_delete' game.pk %}" onclick="return confirm('Скрыть запись?')">Удалить</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">Игр пока нет.</td></tr>
+        {% endfor %}
+    </table>
+</body>
+</html
