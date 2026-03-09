@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Добавление игры</title>
+    <style>
+        table { border-collapse: collapse; width: 50%; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .form-container { margin-bottom: 30px; border: 1px solid #ccc; padding: 20px; width: 300px; }
+    </style>
+</head>
+<body>
+
+    <h2>Добавить новую игру в магазин</h2>
+
+    <div class="form-container">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Отправить данные</button>
+        </form>
+    </div>
+
+    {% if submitted_data %}
+        <h3>Полученные данные:</h3>
+        <table>
+            <tr>
+                <th>Поле</th>
+                <th>Значение</th>
+            </tr>
+            <tr>
+                <td>Название</td>
+                <td>{{ submitted_data.title }}</td>
+            </tr>
+            <tr>
+                <td>Жанр</td>
+                <td>{{ submitted_data.genre }}</td>
+            </tr>
+            <tr>
+                <td>Цена</td>
+                <td>{{ submitted_data.price }}</td>
+            </tr>
+            <tr>
+                <td>В продаже</td>
+                <td>{{ submitted_data.is_published|yesno:"Да,Нет" }}</td>
+            </tr>
+        </table>
+    {% endif %}
+
+</body>
+</html>
