@@ -1,51 +1,92 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Добавление игры</title>
+    <title>Добавление игры в базу</title>
     <style>
-        table { border-collapse: collapse; width: 50%; margin-top: 20px; }
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        table { border-collapse: collapse; width: 80%; margin-top: 20px; }
         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
         th { background-color: #f2f2f2; }
-        .form-container { margin-bottom: 30px; border: 1px solid #ccc; padding: 20px; width: 300px; }
+        .form-container { border: 1px solid #ccc; padding: 20px; width: 500px; background-color: #f9f9f9;}
+        .section-title { color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px;}
+        .success { color: green; font-weight: bold; }
     </style>
 </head>
 <body>
 
     <h2>Добавить новую игру в магазин</h2>
 
+    {% if messages %}
+        {% for message in messages %}
+            <p class="Данные добавлены в БД">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
     <div class="form-container">
-        <form method="post">
+        <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Отправить данные</button>
+
+            <h3 class="section-title">Разработчик</h3>
+            {{ dev_form.as_p }}
+
+            <h3 class="section-title">Информация об игре</h3>
+            {{ game_form.as_p }}
+
+            <h3 class="section-title">Медиа-материалы</h3>
+            {{ screen_form.as_p }}
+
+            <button type="submit" style="padding: 10px 20px; font-size: 16px;">Добавить в БД</button>
         </form>
     </div>
 
-    {% if submitted_data %}
-        <h3>Полученные данные:</h3>
+    <h3>Записи в базе данных</h3>
+    {% if games_in_db %}
         <table>
             <tr>
-                <th>Поле</th>
-                <th>Значение</th>
+                <th>ID Игры</th>
+                <th>Студия (Таблица Developer)</th>
+                <th>Название (Таблица Game)</th>
+                <th>Жанр</th>
+                <th>Цена</th>
+                <th>Скриншот</th>
             </tr>
+            {% for game in games_in_db %}
             <tr>
-                <td>Название</td>
-                <td>{{ submitted_data.title }}</td>
+                <td>{{ game.id }}</td>
+                <td>{{ game.developer.name }} ({{ game.developer.country }})</td>
+                <td>{{ game.title }}</td>
+                <td>{{ game.get_genre_display }}</td>
+                <td>{{ game.price }} руб.</td>
+                <td>
+                    {% for shot in game.screenshots.all %}
+                        {% if shot.image %}
+                            <a href="{{ shot.image.url }}" target="_blank">Смотреть файл</a>
+                        {% endif %}
+                    {% endfor %}
+                </td>
             </tr>
-            <tr>
-                <td>Жанр</td>
-                <td>{{ submitted_data.genre }}</td>
-            </tr>
-            <tr>
-                <td>Цена</td>
-                <td>{{ submitted_data.price }}</td>
-            </tr>
-            <tr>
-                <td>В продаже</td>
-                <td>{{ submitted_data.is_published|yesno:"Да,Нет" }}</td>
-            </tr>
+            {% endfor %}
         </table>
+    {% else %}
+        <p>База данных пока пуста.</p>
     {% endif %}
+
+    <div style="margin-top: 15px;">
+        <form action="{% url 'clear_db' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" style="
+                background: none;
+                border: 1px solid #ccc;
+                color: #666;
+                padding: 5px 10px;
+                font-size: 12px;
+                cursor: pointer;
+                border-radius: 4px;
+            ">
+                Очистить данные
+            </button>
+        </form>
+    </div>
 
 </body>
 </html>
