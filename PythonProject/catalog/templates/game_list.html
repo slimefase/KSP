@@ -8,6 +8,7 @@
 <body>
     <h2>Каталог игр</h2>
     <a href="{% url 'game_add' %}">Добавить новую игру</a>
+
     <table border="1" style="margin-top: 20px; width: 100%;">
         <tr>
             <th>Название</th>
@@ -21,7 +22,7 @@
             <td>{{ game.developer.name }}</td>
             <td>{{ game.price }} руб.</td>
             <td>
-                <a href="{% url 'game_detail' game.pk %}">Подробнее</a> |
+                <a href="#" class="ajax-detail-link" data-id="{{ game.pk }}">Подробнее</a> |
                 <a href="{% url 'game_edit' game.pk %}">Изменить</a> |
                 <a href="{% url 'game_delete' game.pk %}" onclick="return confirm('Скрыть запись?')">Удалить</a>
             </td>

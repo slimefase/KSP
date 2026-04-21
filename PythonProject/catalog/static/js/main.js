@@ -1,112 +1,104 @@
 document.addEventListener('DOMContentLoaded', () => {
     const themeBtn = document.createElement('button');
     themeBtn.innerText = 'Сменить тему';
-    themeBtn.id = 'themeToggle';
-
-    const headerElement = document.querySelector('h2');
-    headerElement.insertAdjacentElement('afterend', themeBtn);
-
     const infoBtn = document.createElement('button');
     infoBtn.innerText = 'Информация';
-    themeBtn.insertAdjacentElement('afterend', infoBtn);
+
+    const headerElement = document.querySelector('h2');
+    if (headerElement) {
+        headerElement.insertAdjacentElement('afterend', infoBtn);
+        headerElement.insertAdjacentElement('afterend', themeBtn);
+    }
 
     const buttonStyle = {
-        padding: '10px',
-        width: '140px',
-        cursor: 'pointer',
-        fontSize: '14px',
-        border: 'none',
-        borderRadius: '5px',
-        marginRight: '10px',
-        marginBottom: '15px',
-        textAlign: 'center'
+        padding: '10px', width: '140px', cursor: 'pointer',
+        fontSize: '14px', border: 'none', borderRadius: '5px',
+        marginRight: '10px', marginBottom: '15px', textAlign: 'center'
     };
 
-    Object.assign(themeBtn.style, buttonStyle, {
-        backgroundColor: '#333',
-        color: 'white'
-    });
+    Object.assign(themeBtn.style, buttonStyle, { backgroundColor: '#333', color: 'white' });
+    Object.assign(infoBtn.style, buttonStyle, { backgroundColor: '#e0e0e0', color: '#000' });
 
-    Object.assign(infoBtn.style, buttonStyle, {
-        backgroundColor: '#e0e0e0',
-        color: '#000'
-    });
-
-    let isDark = false;
     themeBtn.addEventListener('click', () => {
-        isDark = !isDark;
+        const isDark = document.body.style.backgroundColor === 'rgb(44, 62, 80)';
         const links = document.querySelectorAll('a');
-
-        if (isDark) {
+        if (!isDark) {
             document.body.style.backgroundColor = '#2c3e50';
             document.body.style.color = '#ecf0f1';
-            themeBtn.style.backgroundColor = '#ecf0f1';
-            themeBtn.style.color = '#2c3e50';
-
-            links.forEach(link => {
-                link.style.color = '#ffffff';
-            });
+            links.forEach(link => link.style.color = '#ffffff');
         } else {
             document.body.style.backgroundColor = '#fff';
             document.body.style.color = '#000';
-            themeBtn.style.backgroundColor = '#333';
-            themeBtn.style.color = 'white';
-
-            links.forEach(link => {
-                link.style.color = '';
-            });
+            links.forEach(link => link.style.color = '');
         }
     });
 
     const modalOverlay = document.createElement('div');
     Object.assign(modalOverlay.style, {
-        position: 'fixed',
-        top: '0',
-        left: '0',
-        width: '100%',
-        height: '100%',
-        backgroundColor: 'rgba(0,0,0,0.7)',
-        display: 'none',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: '1001'
+        position: 'fixed', top: '0', left: '0', width: '100%', height: '100%',
+        backgroundColor: 'rgba(0,0,0,0.7)', display: 'none', justifyContent: 'center',
+        alignItems: 'center', zIndex: '1001'
     });
 
     const modalContent = document.createElement('div');
     Object.assign(modalContent.style, {
-        backgroundColor: '#fff',
-        color: '#000',
-        padding: '20px',
-        borderRadius: '8px',
-        minWidth: '300px',
-        textAlign: 'center'
+        backgroundColor: '#fff', color: '#000', padding: '20px', borderRadius: '8px',
+        width: '450px', maxHeight: '80vh', overflowY: 'auto'
     });
 
-    const modalHeader = document.createElement('h3');
-    modalHeader.innerText = 'Уведомление';
+    const modalText = document.createElement('div');
+    const closeBtn = document.createElement('button');
+    closeBtn.innerText = 'Закрыть';
+    closeBtn.style.marginTop = '15px';
 
-    const modalText = document.createElement('p');
-    modalText.innerText = 'Приветствуем в каталоге игр!';
-
-    const closeButton = document.createElement('button');
-    closeButton.innerText = 'Закрыть';
-    Object.assign(closeButton.style, {
-        marginTop: '15px',
-        padding: '8px 12px',
-        cursor: 'pointer'
-    });
-
-    modalContent.appendChild(modalHeader);
     modalContent.appendChild(modalText);
-    modalContent.appendChild(closeButton);
+    modalContent.appendChild(closeBtn);
     modalOverlay.appendChild(modalContent);
     document.body.appendChild(modalOverlay);
 
     infoBtn.addEventListener('click', () => {
+        modalText.innerHTML = '<h3>Уведомление</h3><p>Приветствуем в каталоге игр!</p>';
         modalOverlay.style.display = 'flex';
     });
 
-    closeButton.addEventListener('click', () => {
-        modalOverlay.style.display = 'none';
+    document.querySelectorAll('.ajax-detail-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const gameId = this.dataset.id;
+            modalText.innerText = 'Загрузка данных...';
+            modalOverlay.style.display = 'flex';
+
+            fetch(`/ajax/get-detail/${gameId}/`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        modalText.innerText = 'Ошибка: ' + data.error;
+                    } else {
+                        let content = `
+                            <h2 style="margin-top:0">${data.title}</h2>
+                            <p><strong>Жанр:</strong> ${data.genre}</p>
+                            <p><strong>Цена:</strong> ${data.price} руб.</p>
+                            <hr>
+                            <h4>Данные разработчика</h4>
+                            <p><strong>Студия:</strong> ${data.developer}</p>
+                            <p><strong>Страна:</strong> ${data.country}</p>
+                            <hr>
+                            <h4>Скриншоты</h4>
+                        `;
+
+                        if (data.screenshots && data.screenshots.length > 0) {
+                            data.screenshots.forEach(src => {
+                                content += `<img src="${src}" style="width:100%; margin-bottom:10px; border-radius:4px;">`;
+                            });
+                        } else {
+                            content += '<p>Скриншоты отсутствуют</p>';
+                        }
+
+                        modalText.innerHTML = content;
+                    }
+                });
+        });
     });
+
+    closeBtn.addEventListener('click', () => modalOverlay.style.display = 'none');
 });

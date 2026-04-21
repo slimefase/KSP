@@ -1,7 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db import connection
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 from .forms import DeveloperForm, GameForm, GameScreenshotForm
 from .models import Developer, Game, GameScreenshot
-from django.db import connection
 
 def game_list_view(request):
     games = Game.objects.filter(removed=False).order_by('-id')
@@ -65,10 +67,30 @@ def clear_database(request):
         GameScreenshot.objects.all().delete()
         Game.objects.all().delete()
         Developer.objects.all().delete()
-
         with connection.cursor() as cursor:
             cursor.execute("DELETE FROM sqlite_sequence WHERE name='catalog_developer';")
             cursor.execute("DELETE FROM sqlite_sequence WHERE name='catalog_game';")
             cursor.execute("DELETE FROM sqlite_sequence WHERE name='catalog_gamescreenshot';")
-
     return redirect('game_list')
+
+def get_game_detail_ajax(request, pk):
+    try:
+        game = Game.objects.get(pk=pk)
+        screenshots = [shot.image.url for shot in game.screenshots.all() if shot.image]
+        return JsonResponse({
+            'title': game.title,
+            'genre': game.get_genre_display(),
+            'developer': game.developer.name,
+            'country': game.developer.country,
+            'price': str(game.price),
+            'screenshots': screenshots
+        })
+    except Game.DoesNotExist:
+        return JsonResponse({'error': 'Игра не найдена'}, status=404)
+
+def get_game_price_ajax(request, pk):
+    try:
+        game = Game.objects.get(pk=pk)
+        return JsonResponse({'price': str(game.price)})
+    except Game.DoesNotExist:
+        return JsonResponse({'error': 'Игра не найдена'}, status=404)
